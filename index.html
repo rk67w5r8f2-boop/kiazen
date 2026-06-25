@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Kai Zen Game</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f5f5f5;
+}
+.card {
+  background: white;
+  padding: 20px;
+  margin: 20px auto;
+  width: 90%;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+.green { background: #4CAF50; color: white; }
+.blue { background: #2196F3; color: white; }
+</style>
+</head>
+
+<body>
+
+<h2>Kai Zen Game 🏭</h2>
+
+<div class="card">
+  <div id="question"></div>
+
+  <button class="green" onclick="answer('Kai')">🟢 Kai</button>
+  <button class="blue" onclick="answer('Zen')">🔵 Zen</button>
+
+  <h3>คะแนน: <span id="score">0</span></h3>
+</div>
+
+<div class="card">
+  <h3>🏆 Top 3</h3>
+  <ol id="leaderboard"></ol>
+</div>
+
+<script>
+let score = 0;
+let index = 0;
+
+const quiz = [
+  {th:"ติดป้ายชื่อเครื่องมือทุกช่องเก็บ", my:"ကိရိယာတံဆိပ်ကပ်ထားခြင်း", answer:"Kai"},
+  {th:"หาเครื่องมือได้เร็วขึ้น", my:"ကိရိယာကိုမြန်မြန်ရှာနိုင်", answer:"Zen"},
+  {th:"เพิ่มรถเข็นขนของหนัก", my:"လေးလံသောပစ္စည်းတွေလှည်းတင်", answer:"Kai"},
+  {th:"ปวดหลังลดลง", my:"ကျောနာနည်းလာ", answer:"Zen"},
+  {th:"ย้ายถังเศษโลหะใกล้เครื่อง", my:"သံဖျက်ပစ္စည်းကိုအနီးရွှေ့", answer:"Kai"},
+  {th:"พื้นสะอาดเดินง่ายขึ้น", my:"မြေပြင်သန့်ရှင်းသွား", answer:"Zen"}
+];
+
+function showQ(){
+  let q = quiz[index];
+  document.getElementById("question").innerHTML =
+  `<h3>${q.th}</h3><p>${q.my}</p>`;
+}
+
+function answer(ans){
+  if(ans === quiz[index].answer){
+    score += 10;
+  }
+
+  index++;
+
+  if(index >= quiz.length){
+    saveScore();
+    alert("จบเกมแล้ว!");
+    index = 0;
+    score = 0;
+  }
+
+  document.getElementById("score").innerText = score;
+  showQ();
+  showBoard();
+}
+
+function saveScore(){
+  let name = prompt("ใส่ชื่อผู้เล่น:");
+  let data = JSON.parse(localStorage.getItem("score") || "[]");
+  data.push({name:name, score:score});
+  localStorage.setItem("score", JSON.stringify(data));
+}
+
+function showBoard(){
+  let data = JSON.parse(localStorage.getItem("score") || "[]");
+  data.sort((a,b)=>b.score-a.score);
+
+  let top3 = data.slice(0,3);
+  let html = "";
+
+  top3.forEach((p,i)=>{
+    html += `<li>อันดับ ${i+1} ${p.name} - ${p.score}</li>`;
+  });
+
+  document.getElementById("leaderboard").innerHTML = html;
+}
+
+showQ();
+showBoard();
+</script>
+
+</body>
+</html>
